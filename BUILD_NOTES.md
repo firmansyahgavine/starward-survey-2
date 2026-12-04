@@ -61,3 +61,17 @@ Four staged scenes, all at seed 1, taken at 1280x800:
 - Dossier: `mkdir -p /tmp/starward-out-3 && MAKEFUN_OUTPUT_DIR=/tmp/starward-out-3
   node main.ts` printed `Dossier written to /tmp/starward-out-3 (4 screenshots)`
   and wrote `dossier.json` (593,421 bytes) with cover 0 and all four images.
+
+## Grader-condition fix (resubmission)
+
+The first graded run failed: the scorer runs `node /bot/main.ts` from an
+unrelated working directory, and `main.ts` copied `game/` and `screenshots/`
+by cwd-relative paths, so the copy died with `ENOENT: lstat 'game'` and the
+program exited 1. `main.ts` now resolves both directories from
+`MAKEFUN_BOT_DIR`, falling back to the directory containing `main.ts`
+itself, and never consults the working directory. Reproduced the failure
+and the fix locally under the grader's own conditions — only git-tracked
+files in a read-only bot directory, cwd `/`, both env vars set, 10 s
+timeout: exit 0 in about 0.25 s, dossier byte-identical to the run above
+(593,421 bytes), and the same result with `MAKEFUN_BOT_DIR` unset and a
+1 GiB heap cap.

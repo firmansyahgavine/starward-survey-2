@@ -1,14 +1,22 @@
 import { buildDossier } from "./vendor/makefun-game.ts";
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { fileURLToPath } from "node:url";
 
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+
+// The grader runs this file with an unrelated working directory, so the
+// game's files must be found relative to the bot directory (or, failing
+// that, relative to this file) — never relative to the process cwd.
+const botDir =
+  process.env.MAKEFUN_BOT_DIR ??
+  path.dirname(fileURLToPath(import.meta.url));
 
 async function run(): Promise<void> {
   fs.rmSync(outputDir, { recursive: true, force: true });
   fs.mkdirSync(outputDir, { recursive: true });
-  fs.cpSync("game", path.join(outputDir, "game"), { recursive: true });
-  fs.cpSync("screenshots", path.join(outputDir, "screenshots"), { recursive: true });
+  fs.cpSync(path.join(botDir, "game"), path.join(outputDir, "game"), { recursive: true });
+  fs.cpSync(path.join(botDir, "screenshots"), path.join(outputDir, "screenshots"), { recursive: true });
 
   try {
     const dossier = await buildDossier(outputDir, {
