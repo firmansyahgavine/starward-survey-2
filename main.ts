@@ -38,6 +38,24 @@ async function run(): Promise<void> {
     process.exit(1);
   }
 
+  // The grader reads the output back as a different user, and neither the
+  // copies' modes (0444 files, 0555 directories, inherited from the
+  // read-only bot tree) nor the process umask can be trusted to leave
+  // everything world-readable: set the modes the grader asks for — files
+  // 0644, directories 0755 — on everything left behind.
+  const normalize = (dir: string): void => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        normalize(p);
+        fs.chmodSync(p, 0o755);
+      } else {
+        fs.chmodSync(p, 0o644);
+      }
+    }
+  };
+  normalize(outputDir);
+
   const shotFiles = fs
     .readdirSync(path.join(outputDir, "screenshots"))
     .filter((f) => /\.(jpe?g|png)$/i.test(f));

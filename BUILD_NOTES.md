@@ -78,9 +78,16 @@ EPERM for the unprivileged grader user and the run exits 1. `/output`
 starts empty anyway, so `main.ts` now only ensures the directory exists
 and clears the entries inside it, never the directory itself.
 
+A third hardening came out of the same reproduction: the dossier was
+written mode 0660 under this machine's umask, and the grader reads the
+output back as a different user who needs every file at 0644 and every
+directory at 0755. `main.ts` now sets those modes explicitly on everything
+it leaves in the output directory instead of trusting the umask or the
+copied files' read-only modes.
+
 Both failures were reproduced locally under the grader's own conditions —
 only git-tracked files in a bot directory with files 0444 and directories
 0555, cwd `/`, the program run as user 65534 against a root-owned 0777
 output directory, both env vars set, 10 s timeout — and after the fixes
 the run exits 0 in about 0.25 s with the dossier byte-identical to the
-local run above (593,421 bytes).
+local run above (593,421 bytes) and every output mode compliant.
