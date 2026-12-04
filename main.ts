@@ -13,8 +13,14 @@ const botDir =
   path.dirname(fileURLToPath(import.meta.url));
 
 async function run(): Promise<void> {
-  fs.rmSync(outputDir, { recursive: true, force: true });
+  // The grader's output directory is a mount point the program may not
+  // remove, rename or recreate (rmSync on it fails EPERM and the run exits
+  // 1): it starts empty, so just make sure it exists and clear only what
+  // is inside it, never the directory itself.
   fs.mkdirSync(outputDir, { recursive: true });
+  for (const entry of fs.readdirSync(outputDir)) {
+    fs.rmSync(path.join(outputDir, entry), { recursive: true, force: true });
+  }
   fs.cpSync(path.join(botDir, "game"), path.join(outputDir, "game"), { recursive: true });
   fs.cpSync(path.join(botDir, "screenshots"), path.join(outputDir, "screenshots"), { recursive: true });
 
