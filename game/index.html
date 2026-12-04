@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Starward Survey — a space exploration game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; padding: 0; background: #04060e; height: 100%;
+    font-family: "Segoe UI", Verdana, Geneva, sans-serif; color: #cfe3ff;
+    overflow: hidden; }
+  #wrap { position: relative; width: 1280px; height: 800px; margin: 0 auto; }
+  canvas { display: block; background: #04060e; }
+  #hud { position: absolute; top: 0; left: 0; right: 0; height: 46px;
+    display: flex; align-items: center; gap: 26px; padding: 0 16px;
+    background: linear-gradient(180deg, rgba(6,12,28,.92), rgba(6,12,28,.55));
+    border-bottom: 1px solid rgba(110,170,255,.25); box-sizing: border-box;
+    font-size: 15px; letter-spacing: .04em; pointer-events: none; }
+  #hud b { color: #8fd0ff; font-weight: 600; }
+  #hud .warn { color: #ff9a7a; }
+  #hud .spacer { flex: 1; }
+  #hud button { pointer-events: auto; background: #10264d; color: #cfe3ff;
+    border: 1px solid #3f74c9; border-radius: 6px; padding: 5px 12px;
+    font-size: 13px; cursor: pointer; letter-spacing: .05em; }
+  #hud button:hover { background: #1a3a75; }
+  #log { position: absolute; right: 0; top: 46px; width: 308px; bottom: 0;
+    background: linear-gradient(270deg, rgba(5,10,24,.88), rgba(5,10,24,.45));
+    border-left: 1px solid rgba(110,170,255,.18); padding: 12px 14px;
+    box-sizing: border-box; font-size: 12.5px; line-height: 1.45;
+    overflow: hidden; pointer-events: none; }
+  #log h3 { margin: 0 0 8px; font-size: 12px; letter-spacing: .22em;
+    color: #8fd0ff; font-weight: 600; }
+  #log .entry { margin-bottom: 9px; border-left: 2px solid #3f74c9;
+    padding-left: 8px; }
+  #log .entry .what { color: #ffe9a8; }
+  #log .entry.good { border-color: #57d977; }
+  #log .entry.bad { border-color: #ff7a5c; }
+  #hint { position: absolute; left: 16px; bottom: 12px; font-size: 13px;
+    color: #9db9dd; letter-spacing: .03em; pointer-events: none;
+    text-shadow: 0 1px 3px #000; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1280" height="800"></canvas>
+  <div id="hud">
+    <span>⛽ FUEL <b id="h-fuel">100</b></span>
+    <span>🛡 HULL <b id="h-hull">100</b></span>
+    <span>📡 DATA <b id="h-data">0</b></span>
+    <span>🪐 SURVEYED <b id="h-surveyed">0/0</b></span>
+    <span class="spacer"></span>
+    <span id="h-where"></span>
+    <button id="btn-map" type="button">STAR MAP [M]</button>
+  </div>
+  <div id="log"><h3>SURVEY LOG</h3><div id="log-entries"></div></div>
+  <div id="hint"></div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
