@@ -1,46 +1,50 @@
-// A tiny static server for game/ so the entry can be play-tested locally:
-// `node serve.ts` (or `--port 8090`) serves http://localhost:8080 with the
-// MIME types a browser game needs. It refuses paths outside game/ and does
-// nothing else clever — a development convenience, not a production server.
+import http from "node:http";
+import * as fs from "node:fs";
+import * as path from "node:path";
 
-import { createReadStream, statSync } from 'node:fs';
-import { createServer } from 'node:http';
-import { extname, join, normalize, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
-const root = resolve(fileURLToPath(new URL('./game', import.meta.url)));
 const args = process.argv.slice(2);
-const at = args.indexOf('--port');
-const wanted = at === -1 ? 8080 : Number(args[at + 1]);
-const port = Number.isInteger(wanted) && wanted > 0 && wanted < 65536 ? wanted : 8080;
+let port = 8080;
+const pi = args.indexOf("--port");
+if (pi >= 0 && args[pi + 1]) port = parseInt(args[pi + 1], 10);
+
+const root = path.resolve("game");
 
 const MIME: Record<string, string> = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.mjs': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.png': 'image/png',
-  '.jpg': 'image/jpeg',
-  '.jpeg': 'image/jpeg',
-  '.svg': 'image/svg+xml',
-  '.ico': 'image/x-icon',
+  ".html": "text/html",
+  ".js": "text/javascript",
+  ".css": "text/css",
+  ".json": "application/json",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".svg": "image/svg+xml",
 };
 
-createServer((req, res) => {
-  const url = new URL(req.url ?? '/', 'http://localhost');
-  const rel = normalize(decodeURIComponent(url.pathname)).replace(/^([/\\])+/ , '');
-  const path = join(root, rel === '' ? 'index.html' : rel);
-  if (path !== root && !path.startsWith(root + sep)) {
-    res.writeHead(403).end('outside game/');
-    return;
-  }
+const server = http.createServer((req, res) => {
   try {
-    const st = statSync(path);
-    if (!st.isFile()) throw new Error('not a file');
-    res.writeHead(200, { 'content-type': MIME[extname(path)] ?? 'application/octet-stream' });
-    createReadStream(path).pipe(res);
+    const url = new URL(req.url ?? "/", "http://localhost");
+    let rel = decodeURIComponent(url.pathname);
+    if (rel === "/") rel = "/index.html";
+    const file = path.resolve(root, "." + rel);
+    if (!file.startsWith(root + path.sep) && file !== root) {
+      res.writeHead(403, { "content-type": "text/plain" });
+      res.end("Forbidden");
+      return;
+    }
+    if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {
+      res.writeHead(404, { "content-type": "text/plain" });
+      res.end("Not found");
+      return;
+    }
+    const type = MIME[path.extname(file).toLowerCase()] ?? "application/octet-stream";
+    res.writeHead(200, { "content-type": type });
+    fs.createReadStream(file).pipe(res);
   } catch {
-    res.writeHead(404).end('not found');
+    res.writeHead(404, { "content-type": "text/plain" });
+    res.end("Not found");
   }
-}).listen(port, () => console.log(`serve.ts: game/ on http://localhost:${port}`));
+});
+
+server.listen(port, () => {
+  console.log(`Serving game/ on http://localhost:${port}`);
+});
